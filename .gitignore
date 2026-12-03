@@ -1,0 +1,22 @@
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# 打包产物（体积大，且可由 build_exe.bat / package.py 重建）
+build/
+dist/
+*.spec
+*.pkg
+*.exe
+
+# 本地依赖副本（可从 PyPI / requirements.txt 重新获取）
+vendor/
+vendor_runtime/
+
+# 诊断标记
+ping_result.txt
+selftest_result.txt
+
+# 工作区本地数据（项目规则见根目录 AGENTS.md）
+.workbuddy/
