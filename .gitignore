@@ -14,6 +14,16 @@ dist/
 vendor/
 vendor_runtime/
 
+# 安装程序构建中间物（图标与闪屏由 installer/make_icon.py 生成）
+installer/_stage/
+installer/app.ico
+installer/app_icon.png
+installer/splash.png
+
+# 临时验证脚本与预览图
+installer/_*.py
+installer/.*.png
+
 # 诊断标记
 ping_result.txt
 selftest_result.txt

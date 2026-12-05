@@ -21,7 +21,8 @@
 - 安装依赖：`py -3.11 -m pip install -r requirements.txt`（pymupdf / python-docx / pillow）
 - 本地运行：`run.bat`（优先用 `../.tools/python`），或 `py -3.11 pdf2img_gui.py`
 - 测试：`py -3.11 selftest.py`；打包后 `dist\pdf2img_fast\pdf2img_fast.exe --selftest`
-- 构建 / 发布：双击 `build_exe.bat` → `python package.py`（产物 `dist/pdf2img_fast/` 与 `dist/pdf2img.exe`）
+- 构建 / 发布：`build_exe.bat` →（`package.py` 打 zip）→ `build_installer.bat` 生成安装程序 `dist/PDF工具箱_安装程序_v*.exe`
+- 安装程序自测：`dist\PDF工具箱_安装程序_v2.0.0.exe /S /DIR=<临时目录> /NORUN` → 检查文件/快捷方式/注册表 → 运行 `<临时目录>\uninstall.exe /S` → 确认目录与注册表已清理
 - 可选依赖：`rapidocr-onnxruntime`（OCR）、`windnd`（拖放）、`opencc`（繁转简）。缺失时功能降级并提示，不报错退出。
 
 ## 模块边界（重要）
@@ -41,12 +42,14 @@
 
 ## 编码约定
 
-- 目录结构：单文件模块平铺根目录；运行时依赖走 `../.tools/python`（便携 Python，含 pymupdf/python-docx/pillow/pyinstaller），不再维护 `vendor/` 目录；打包产物放 `dist/`
+- 目录结构：单文件模块平铺根目录；运行时依赖走 `../.tools/python`（便携 Python，含 pymupdf/python-docx/pillow/pyinstaller），不再维护 `vendor/` 目录；打包产物放 `dist/`；安装程序相关代码集中在 `installer/`
+- 安装程序：**不用 Inno Setup / NSIS**（本机无、外网下载受限），全部由 `installer/installer.py` 自己实现；装到 `%LOCALAPPDATA%\Programs` 免提权；快捷方式靠 PowerShell 的 WScript.Shell（不引 pywin32）；卸载信息写 `HKCU\...\Uninstall\PDFToolbox`
 - 坐标换算：`docx_layout.to_twip / to_emu / convert`，禁止各模块自行乘 20 或 12700
 - 页面定位：文本用 `w:framePr`（page 锚点，页边距必须 0）；图片用 `wp:anchor`；表格用 `w:tblpPr`
+- 批处理文件（`.bat`）**只写 ASCII**：cmd 按 GBK 解析 UTF-8 中文会把命令行拆断；含中文的路径/文件名一律交给 Python 脚本处理（见 `installer/finalize.py`）
 - 框宽与折行：`add_frame_text` 的宽度必须 ≥「PDF span 宽」与 `measure_text()` 量的目标字体自然宽度的较大值；每个段落都要 `_disable_auto_space()`（关 `autoSpaceDE/DN`），否则中英混排会被 Word 自动间距顶到下一行。**这两条是"转完换行了"的根因，别删。**
-- 禁止改动：`dist/` 里的产物由脚本生成；`build/` 与 `*.spec` 是中间物，不要提交
-- 提交规范：暂无 Git 仓库；如初始化，使用常规中文简述 + 英文类型前缀
+- 禁止改动：`dist/` 里的产物由脚本生成；`build/`、`*.spec`、`installer/_stage/`、`installer/app.ico` 是中间物，不要提交
+- 提交规范：常规中文简述 + 英文类型前缀（`feat:` / `fix:` / `docs:`）
 
 ## 安全边界
 

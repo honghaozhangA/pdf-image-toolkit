@@ -12,10 +12,12 @@ rem python-docx 自带模板 default.docx，必须一起打包，否则 Document
 set DOCX_ARGS=--collect-data docx --collect-submodules docx
 
 rem Fast folder build (recommended: no per-launch extraction)
-py -3.11 -m PyInstaller --noconfirm --clean --onedir --windowed --name pdf2img_fast %VENDOR_ARGS% %DOCX_ARGS% --hidden-import selftest --hidden-import windnd pdf2img_gui.py
+py -3.11 installer\make_icon.py
+set ICON=--icon "%~dp0installer\app.ico"
+py -3.11 -m PyInstaller --noconfirm --clean --onedir --windowed --name pdf2img_fast %ICON% %VENDOR_ARGS% %DOCX_ARGS% --hidden-import selftest --hidden-import windnd pdf2img_gui.py
 
 rem Portable single-file backup (slower startup)
-py -3.11 -m PyInstaller --noconfirm --clean --onefile --windowed --name pdf2img %VENDOR_ARGS% %DOCX_ARGS% --hidden-import selftest --hidden-import windnd pdf2img_gui.py
+py -3.11 -m PyInstaller --noconfirm --clean --onefile --windowed --name pdf2img %ICON% %VENDOR_ARGS% %DOCX_ARGS% --hidden-import selftest --hidden-import windnd pdf2img_gui.py
 
 echo Build done:
 echo   dist\pdf2img_fast\pdf2img_fast.exe  (recommended)

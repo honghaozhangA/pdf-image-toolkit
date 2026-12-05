@@ -3,6 +3,21 @@
 本地桌面工具，四个功能一个窗口：**转图片**、**转 Word**、**插入签名/盖章**、**原位改字**。
 全程离线，PDF 不上传任何服务器。
 
+## 安装使用（给最终用户）
+
+双击 `dist\PDF工具箱_安装程序_v2.0.0.exe`：
+
+- 默认装到 `%LOCALAPPDATA%\Programs\PDF 工具箱`，**不需要管理员权限**，也不弹 UAC
+- 装完自动建开始菜单快捷方式（含「卸载」）、可选桌面快捷方式
+- 卸载走「设置 → 应用」或开始菜单，只删程序，不动你转换出来的文件
+
+静默安装（给批量部署用）：
+
+```bat
+PDF工具箱_安装程序_v2.0.0.exe /S /DIR=D:\Tools\PDF工具箱 /NODESKTOP /NORUN
+uninstall.exe /S
+```
+
 ## 从源码跑
 
 ```bat
@@ -13,6 +28,7 @@ run.bat
 
 `run.bat` 会优先用项目自带的便携 Python（`..\.tools\python`），没有则回退到系统 `py -3.11`。
 生成可分发 EXE：双击 `build_exe.bat`，再 `python package.py` 打 zip。
+生成安装程序：双击 `build_installer.bat`（自带 Python 实现，不依赖 Inno Setup / NSIS）。
 
 ## 四个功能
 
@@ -163,6 +179,10 @@ dist\pdf2img_fast\pdf2img_fast.exe --selftest
 | `selftest.py` | 自测 |
 | `make_samples.py` | 生成 `sample_files/` 测试素材 |
 | `build_exe.bat` | 打包 EXE |
+| `build_installer.bat` | 打包安装程序（含卸载器与图标） |
+| `installer/installer.py` | 安装向导：复制、快捷方式、卸载登记、静默安装 |
+| `installer/uninstaller.py` | 卸载器：反注册、删快捷方式、自删 |
+| `installer/make_icon.py` | 生成 `app.ico`（纯代码绘制） |
 | `package.py` | 打 zip |
 
 ## 技术说明（为什么这么选）
