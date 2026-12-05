@@ -81,11 +81,13 @@ def convert_pdf(
     jpeg_quality: int = 95,
     watermark_patterns: list[str] | None = None,
     progress=None,
+    cancel_flag=None,
 ) -> list[str]:
     """
     把单个 PDF 的每一页导出为一张图片。
 
     progress 回调签名：progress(page_no, page_count, filename, removed_count)
+    cancel_flag 回调：返回 True 时在当前页结束后停止（已输出的图片保留）
     """
     if not os.path.isfile(pdf_path):
         raise FileNotFoundError(f"找不到 PDF：{pdf_path}")
@@ -104,6 +106,8 @@ def convert_pdf(
     page_count = len(doc)
 
     for i, page in enumerate(doc, start=1):
+        if cancel_flag and cancel_flag():
+            break
         removed = remove_text_watermarks(page, patterns)
 
         # annots=True 默认开启，PDF 里的电子签章/批注会一起渲染出来
